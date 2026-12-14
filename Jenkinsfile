@@ -26,7 +26,6 @@ pipeline {
             bat 'docker ps -a --filter name=sum-test-container
                 }
             }
-        }
 
         stage('Test') {
             steps {
