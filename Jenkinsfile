@@ -19,13 +19,21 @@ pipeline {
             }
         }
 
-    stage('Run') {
-        steps {
-            echo 'Starting Docker container...'
-            bat 'docker run -d --name sum-test-container sum-app'
-            bat 'docker ps -a --filter name=sum-test-container
+        stage('Run') {
+            steps {
+                echo 'Starting Docker container...'
+
+                script {
+                    def output = bat(
+                        script: 'docker run -d --name sum-test-container sum-app',
+                        returnStdout: true
+                    ).trim()
+
+                    env.CONTAINER_ID = output
+                    echo "Container ID: ${env.CONTAINER_ID}"
                 }
             }
+        }
 
         stage('Test') {
             steps {
@@ -47,7 +55,7 @@ pipeline {
                         def expectedSum = vars[2].toFloat()
 
                         def output = bat(
-                            script: "docker exec sum-test-container python /app/sum.py ${arg1} ${arg2}",
+                            script: "docker exec ${env.CONTAINER_ID} python /app/sum.py ${arg1} ${arg2}",
                             returnStdout: true
                         ).trim()
 
