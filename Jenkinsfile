@@ -22,8 +22,15 @@ pipeline {
         stage('Run') {
             steps {
                 echo 'Starting Docker container...'
-                bat 'docker run -d --name sum-test-container sum-app'
-                bat 'docker ps -a --filter name=sum-test-container'
+
+                script {
+                    def output = bat(
+                        script: 'docker run -d --name sum-test-container sum-app',
+                        returnStdout: true
+                    ).trim()
+
+                    env.CONTAINER_ID = output
+                    echo "Container ID: ${env.CONTAINER_ID}"
                 }
             }
         }
