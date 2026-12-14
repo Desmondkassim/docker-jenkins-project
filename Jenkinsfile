@@ -25,7 +25,7 @@ pipeline {
 
                 script {
                     def output = bat(
-                        script: 'docker run -d --name sum-test-container sum-app',
+                        script: '@echo off\r\ndocker run -d --name sum-test-container sum-app',
                         returnStdout: true
                     ).trim()
 
